@@ -1,0 +1,25 @@
+# Node / frontend
+node_modules/
+dist/
+build/
+.env
+.env.local
+npm-debug.log*
+
+# Python / backend
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Course material (never commit)
+*.zip
+*.pdf
