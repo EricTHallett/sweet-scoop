@@ -12,9 +12,33 @@ import bcrypt
 import time
 import re
 import random
+import os
+from datetime import timedelta
+from dotenv import load_dotenv
+from flask_jwt_extended import (
+    JWTManager, create_access_token, jwt_required, get_jwt_identity
+)
 
 app = Flask(__name__)
-CORS(app)
+
+load_dotenv()
+app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)
+jwt = JWTManager(app)
+
+@jwt.unauthorized_loader
+def missing_token(reason):
+    return jsonify({"success": False, "message": "Login required."}), 401
+
+@jwt.invalid_token_loader
+def bad_token(reason):
+    return jsonify({"success": False, "message": "Invalid token."}), 401
+
+@jwt.expired_token_loader
+def expired_token(header, payload):
+    return jsonify({"success": False, "message": "Session expired. Please log in again."}), 401
+
+CORS(app, origins=["http://localhost:5173"])
 
 USERS_FILE = "users.json"
 FLAVORS_FILE = "flavors.json"
@@ -229,25 +253,20 @@ def login():
             "message": "Invalid username or password."
         }), 401
 
+    token = create_access_token(identity=str(user["userId"]))
+
     return jsonify({
         "success": True,
         "message": "Login successful.",
         "userId": user["userId"],
-        "username": user["username"]
-    })
-
-@app.route("/users", methods=["GET"])
-def get_users():
-    users = load_json(USERS_FILE)
-    return jsonify({
-        "success": True,
-        "message": "Users loaded.",
-        "users": users
+        "username": user["username"],
+        "token": token
     })
 
 @app.route("/cart", methods=["GET"])
+@jwt_required()
 def get_cart():
-    user_id = request.args.get("userId", type=int)
+    user_id = int(get_jwt_identity())
 
     users = load_json(USERS_FILE)
     user = find_user_by_id(user_id, users)
@@ -265,6 +284,7 @@ def get_cart():
     })
 
 @app.route("/cart", methods=["POST"])
+@jwt_required()
 def add_to_cart():
     data = request.get_json()
 
@@ -274,7 +294,7 @@ def add_to_cart():
             "message": "No data received."
         }), 400
 
-    user_id = data.get("userId")
+    user_id = int(get_jwt_identity())
     flavor_id = data.get("flavorId")
 
     users = load_json(USERS_FILE)
@@ -318,6 +338,7 @@ def add_to_cart():
     })
 
 @app.route("/cart", methods=["PUT"])
+@jwt_required()
 def update_cart():
     data = request.get_json()
 
@@ -327,7 +348,7 @@ def update_cart():
             "message": "No data received."
         }), 400
 
-    user_id = data.get("userId")
+    user_id = int(get_jwt_identity())
     flavor_id = data.get("flavorId")
     quantity = data.get("quantity")
 
@@ -362,6 +383,7 @@ def update_cart():
     }), 404
 
 @app.route("/cart", methods=["DELETE"])
+@jwt_required()
 def delete_cart_item():
     data = request.get_json()
 
@@ -371,7 +393,7 @@ def delete_cart_item():
             "message": "No data received."
         }), 400
 
-    user_id = data.get("userId")
+    user_id = int(get_jwt_identity())
     flavor_id = data.get("flavorId")
 
     users = load_json(USERS_FILE)
@@ -401,16 +423,9 @@ def delete_cart_item():
     })
 
 @app.route("/orders", methods=["POST"])
+@jwt_required()
 def place_order():
-    data = request.get_json()
-
-    if not data:
-        return jsonify({
-            "success": False,
-            "message": "No data received."
-        }), 400
-
-    user_id = data.get("userId")
+    user_id = int(get_jwt_identity())
 
     users = load_json(USERS_FILE)
     user = find_user_by_id(user_id, users)
@@ -452,8 +467,9 @@ def place_order():
     })
 
 @app.route("/orders", methods=["GET"])
+@jwt_required()
 def get_orders():
-    user_id = request.args.get("userId", type=int)
+    user_id = int(get_jwt_identity())
 
     users = load_json(USERS_FILE)
     user = find_user_by_id(user_id, users)

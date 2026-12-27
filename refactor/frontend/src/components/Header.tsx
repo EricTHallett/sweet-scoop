@@ -1,9 +1,10 @@
+import { logout } from "../api";
+
 function Header() {
     const username = localStorage.getItem("username");
 
     const handleLogout = () => {
-        localStorage.removeItem("userId");
-        localStorage.removeItem("username");
+        logout();
         window.location.href = "/";
     };
 

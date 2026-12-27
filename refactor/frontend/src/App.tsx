@@ -7,8 +7,8 @@ import SignupPage from "./pages/SignupPage";
 import OrderHistoryPage from "./pages/OrderHistoryPage";
 
 function ProtectedRoute({ element }: { element: ReactElement }) {
-    const userId = localStorage.getItem("userId");
-    return userId ? element : <Navigate to="/login" />;
+    const token = localStorage.getItem("token");
+    return token ? element : <Navigate to="/login" />;
 }
 
 function App() {

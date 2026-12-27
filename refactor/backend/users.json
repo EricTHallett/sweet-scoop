@@ -58,5 +58,42 @@
                 "timestamp": "2026-05-06 11:48:04"
             }
         ]
+    },
+    {
+        "userId": 2,
+        "username": "Eric",
+        "email": "eric@email.com",
+        "password_hash": "$2b$12$nGHmA3mTMdqVAXFBmW/g0.UTMiJX6mRvdUYBNQXxA/qZU1wfly/T.",
+        "cart": [
+            {
+                "flavorId": 7,
+                "name": "Motor Oil",
+                "price": 24.99,
+                "quantity": 1
+            }
+        ],
+        "orders": []
+    },
+    {
+        "userId": 3,
+        "username": "Hallett",
+        "email": "hallett@email.com",
+        "password_hash": "$2b$12$qSdGIl34OewSAC8BsX1uVuKZQ4.R9bG8OOYHqSfWupODZfElpy2Si",
+        "cart": [],
+        "orders": [
+            {
+                "orderId": 1,
+                "items": [
+                    {
+                        "flavorId": 6,
+                        "name": "Caramelized Keyboard",
+                        "price": 5.49,
+                        "quantity": 3
+                    }
+                ],
+                "total": 16.47,
+                "timestamp": "2026-12-27 05:03:33"
+            }
+        ]
     }
 ]
