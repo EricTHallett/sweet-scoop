@@ -3,80 +3,64 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import FlavorCatalog from "../components/FlavorCatalog";
 import OrderList from "../components/OrderList";
-import { API_URL } from "../config";
-import type { Flavor, CartItem, FlavorsResponse, CartResponse, ApiResponse} from "../types";
+import { apiFetch } from "../api";
+import type { Flavor, CartItem, FlavorsResponse, CartResponse, ApiResponse } from "../types";
 
 function FlavorsPage() {
     const [flavors, setFlavors] = useState<Flavor[]>([]);
     const [order, setOrder] = useState<CartItem[]>([]);
     const [statusMessage, setStatusMessage] = useState("");
-    const userId = Number(localStorage.getItem("userId"));
 
     useEffect(() => {
-        fetch(`${API_URL}/flavors`)
-            .then(res => res.json())
-            .then((data: FlavorsResponse) => {
+        apiFetch<FlavorsResponse>("/flavors")
+            .then(data => {
                 if (data.success) setFlavors(data.flavors);
             });
 
-        fetch(`${API_URL}/cart?userId=${userId}`)
-            .then(res => res.json())
-            .then((data: CartResponse) => {
+        apiFetch<CartResponse>("/cart")
+            .then(data => {
                 if (data.success) setOrder(data.cart);
             });
-    }, [userId]);
+    }, []);
 
     const handleAdd = (flavor: Flavor) => {
         const alreadyInCart = order.find(item => item.flavorId === flavor.id);
 
         if (alreadyInCart) {
-            fetch(`${API_URL}/cart`, {
+            apiFetch<CartResponse>("/cart", {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userId, flavorId: flavor.id, quantity: alreadyInCart.quantity + 1 })
+                body: JSON.stringify({ flavorId: flavor.id, quantity: alreadyInCart.quantity + 1 })
             })
-            .then(res => res.json())
-            .then((data: CartResponse) => { if (data.success) setOrder(data.cart); });
+            .then(data => { if (data.success) setOrder(data.cart); });
         } else {
-            fetch(`${API_URL}/cart`, {
+            apiFetch<CartResponse>("/cart", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userId, flavorId: flavor.id })
+                body: JSON.stringify({ flavorId: flavor.id })
             })
-            .then(res => res.json())
-            .then((data: CartResponse) => { if (data.success) setOrder(data.cart); });
+            .then(data => { if (data.success) setOrder(data.cart); });
         }
     };
 
     const handleRemove = (flavorId: number) => {
-        fetch(`${API_URL}/cart`, {
+        apiFetch<CartResponse>("/cart", {
             method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId, flavorId })
+            body: JSON.stringify({ flavorId })
         })
-        .then(res => res.json())
-        .then((data: CartResponse) => { if (data.success) setOrder(data.cart); });
+        .then(data => { if (data.success) setOrder(data.cart); });
     };
 
     const handleQuantityChange = (flavorId: number, quantity: number) => {
         if (quantity < 1) return;
-        fetch(`${API_URL}/cart`, {
+        apiFetch<CartResponse>("/cart", {
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId, flavorId, quantity })
+            body: JSON.stringify({ flavorId, quantity })
         })
-        .then(res => res.json())
-        .then((data: CartResponse) => { if (data.success) setOrder(data.cart); });
+        .then(data => { if (data.success) setOrder(data.cart); });
     };
 
     const handlePlaceOrder = () => {
-        fetch(`${API_URL}/orders`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId })
-        })
-        .then(res => res.json())
-        .then((data: ApiResponse) => {
+        apiFetch<ApiResponse>("/orders", { method: "POST" })
+        .then(data => {
             if (data.success) {
                 setOrder([]);
                 setStatusMessage("Order placed successfully!");

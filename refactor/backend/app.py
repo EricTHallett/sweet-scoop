@@ -12,15 +12,14 @@ import bcrypt
 import time
 import re
 import random
-
-app = Flask(__name__)
-
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
 from flask_jwt_extended import (
     JWTManager, create_access_token, jwt_required, get_jwt_identity
 )
+
+app = Flask(__name__)
 
 load_dotenv()
 app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
@@ -426,14 +425,6 @@ def delete_cart_item():
 @app.route("/orders", methods=["POST"])
 @jwt_required()
 def place_order():
-    data = request.get_json()
-
-    if not data:
-        return jsonify({
-            "success": False,
-            "message": "No data received."
-        }), 400
-
     user_id = int(get_jwt_identity())
 
     users = load_json(USERS_FILE)
@@ -476,7 +467,7 @@ def place_order():
     })
 
 @app.route("/orders", methods=["GET"])
-@jwt_required
+@jwt_required()
 def get_orders():
     user_id = int(get_jwt_identity())
 

@@ -1,20 +1,18 @@
 import { useState, useEffect } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { API_URL } from "../config";
+import { apiFetch } from "../api";
 import type { Order, OrdersResponse } from "../types";
 
 function OrderHistoryPage() {
     const [orders, setOrders] = useState<Order[]>([]);
-    const userId = Number(localStorage.getItem("userId"));
 
     useEffect(() => {
-        fetch(`${API_URL}/orders?userId=${userId}`)
-            .then(res => res.json())
-            .then((data: OrdersResponse) => {
+        apiFetch<OrdersResponse>("/orders")
+            .then(data => {
                 if (data.success) setOrders(data.orders);
             });
-    }, [userId]);
+    }, []);
 
     return (
         <div>

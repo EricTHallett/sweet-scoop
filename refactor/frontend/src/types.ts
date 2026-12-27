@@ -52,4 +52,5 @@ export interface OrdersResponse extends ApiResponse {
 export interface LoginResponse extends ApiResponse {
 	userId: number;
 	username: string;
+    token: string;
 }

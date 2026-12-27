@@ -29,12 +29,16 @@ function LoginForm() {
             if (data.success) {
                 setType("success");
                 setMessage("Login successful! Redirecting...");
-                localStorage.setItem("userId", String(data.userId));
+                localStorage.setItem("token", data.token);
                 localStorage.setItem("username", data.username);
             } else {
                 setType("error");
                 setMessage(data.message);
             }
+        })
+        .catch(() => {
+            setType("error");
+            setMessage("Server error. Please try again.");
         });
     };
 
