@@ -53,13 +53,13 @@ function SignupForm() {
             return;
         }
 
-        fetch("http://127.0.0.1:5000/signup", {
+        fetch(`${API_URL}/signup`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, email, password, confirmPassword })
         })
         .then(res => res.json())
-        .then(data => {
+        .then((data: ApiResponse) => {
             if (data.success) {
                 setType("success");
                 setMessage("Signup successful! Redirecting to login...");
