@@ -40,7 +40,7 @@ def expired_token(header, payload):
 
 CORS(app, origins=["http://localhost:5173"])
 
-USERS_FILE = "users.json"
+USERS_FILE = os.environ.get("USERS_FILE", "users.json")
 FLAVORS_FILE = "flavors.json"
 REVIEWS_FILE = "reviews.json"
 
