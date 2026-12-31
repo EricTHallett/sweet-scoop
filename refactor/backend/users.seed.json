@@ -1,0 +1,10 @@
+[
+    {
+	"userId": 1,
+	"username": "demo",
+	"email": "demo@example.com",
+	"password_hash": "$2b$12$qIKB/9yhfUqv0rADwNql8uVYdCixbmGj/hMg7imc8D8yejK8FhvHe",
+	"cart": [],
+	"orders": []
+    }
+]

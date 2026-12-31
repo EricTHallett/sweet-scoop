@@ -12,6 +12,7 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+refactor/backend/users.json
 
 # Editors and OS
 .vscode/
