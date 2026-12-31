@@ -13,6 +13,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 refactor/backend/users.json
+*.bak
 
 # Editors and OS
 .vscode/
