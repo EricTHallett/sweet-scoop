@@ -13,6 +13,7 @@ import time
 import re
 import random
 import os
+import shutil
 from datetime import timedelta
 from dotenv import load_dotenv
 from flask_jwt_extended import (
@@ -41,6 +42,15 @@ def expired_token(header, payload):
 CORS(app, origins=["http://localhost:5173"])
 
 USERS_FILE = os.environ.get("USERS_FILE", "users.json")
+
+def ensure_users_file():
+	"""On first run, copy the seed data to the live data file."""
+	if not os.path.exists(USERS_FILE):
+		os.makedirs(os.path.dirname(os.path.abspath(USERS_FILE)), exist_ok=True)
+		shutil.copy("users.seed.json", USERS_FILE)
+
+ensure_users_file()
+
 FLAVORS_FILE = "flavors.json"
 REVIEWS_FILE = "reviews.json"
 
